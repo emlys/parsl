@@ -751,15 +751,11 @@ def worker(
         logger.info(f'Pinned worker to accelerator: {accelerator}')
 
     def manager_is_alive() -> bool:
-        try:
-            # This does not kill the process, but instead raises
-            # an exception if the process doesn't exist
-            os.kill(manager_pid, 0)
-        except OSError:
+        if psutil.pid_exists(manager_pid):
+            return True
+        else:
             logger.critical(f"Manager ({manager_pid}) died; worker {worker_id} shutting down")
             return False
-        else:
-            return True
 
     worker_enqueued = False
     while manager_is_alive():
