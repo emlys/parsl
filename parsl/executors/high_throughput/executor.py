@@ -790,7 +790,6 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         task_id = self._task_counter
 
         fut = HTEXFuture(task_id)
-        from pudb import set_trace; set_trace()
         self.tasks[task_id] = fut
 
         msg = {"task_id": task_id, "context": context, "buffer": buffer}
