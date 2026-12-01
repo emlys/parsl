@@ -55,17 +55,16 @@ def fresh_config():
                 block_error_handler=False
             )
         ],
-        retries=5
-        # strategy='simple',
-        # memoizer=BasicMemoizer(memoize=True, checkpoint_mode='task_exit'),
-        # retries=2,
+        retries=5,
+        strategy='simple',
+        memoizer=BasicMemoizer(memoize=True, checkpoint_mode='task_exit'),
+        retries=2,
         # monitoring=MonitoringHub(
         #                 monitoring_debug=False,
         #                 resource_monitoring_interval=1,
         # ),
         # usage_tracking=3,
-        # project_name="parsl htex_local_alternate test configuration",
-
+        project_name="parsl htex_local_alternate test configuration",
         # # level 1 is even more debuggy than logging.DEBUG
         # initialize_logging=JSONLogging(level=1)
     )
