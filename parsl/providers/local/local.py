@@ -233,24 +233,36 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
         #     )
         # else:
         bash = os.environ.get('PARSL_WINDOWS_BASH_EXE', 'bash')
-        cmd = textwrap.dedent(
-            f'''
-            {bash} -c 'echo - >{script_path}.ec &&
-            {{ {{
-                {bash} {script_path} 1>{script_path}.out 2>{script_path}.err ;
-                echo $? > {script_path}.ec ;
-            }} >/dev/null 2>&1 & echo "PID:$!" ; }}'
-            ''')
-        print(cmd)
-        retcode, stdout, stderr = execute_wait(cmd, self.cmd_timeout)
-        if retcode != 0:
-            raise SubmitException(job_name, "Launch command exited with code {0}".format(retcode),
-                                  stdout, stderr)
-        for line in stdout.split('\n'):
-            if line.startswith("PID:"):
-                job_id = line.split("PID:")[1].strip()
-                remote_pid = int(job_id)
-                break
+        # cmd = textwrap.dedent(
+        #     f'''
+        #     {bash} -c 'echo - >{script_path}.ec &&
+        #     {{
+        #         {{
+        #             {bash} {script_path} 1>{script_path}.out 2>{script_path}.err ; echo $? > {script_path}.ec ;
+        #         }} >/dev/null 2>&1 & echo "PID:$!" ;
+        #     }}'
+        #     ''')
+
+        import subprocess
+        with open(f'{script_path}.out', 'w') as ec:
+            ec.write('-')
+        with open(f'{script_path}.out', 'w') as stdout, open(f'{script_path}.err', 'w') as stderr:
+            proc = subprocess.Popen(
+                f'{bash} {script_path}; echo $? > {script_path}.ec',
+                stdout=stdout, stderr=stderr)
+            job_id = proc.pid
+            remote_pid = int(job_id)
+        # print(cmd)
+        # retcode, stdout, stderr = execute_wait(cmd, self.cmd_timeout)
+        # print(retcode, stdout, stderr)
+        # if retcode != 0:
+        #     raise SubmitException(job_name, "Launch command exited with code {0}".format(retcode),
+        #                           stdout, stderr)
+        # for line in stdout.split('\n'):
+        #     if line.startswith("PID:"):
+        #         job_id = line.split("PID:")[1].strip()
+        #         remote_pid = int(job_id)
+        #         break
         if job_id is None:
             raise SubmitException(job_name, "Channel failed to start remote command/retrieve PID")
 
