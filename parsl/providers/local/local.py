@@ -1,8 +1,8 @@
 import logging
 import os
 import pathlib
+import subprocess
 import platform
-import textwrap
 import time
 
 import psutil
@@ -189,11 +189,6 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
 
         '''
         job_name = "{0}.{1}".format(job_name, time.time())
-
-        # if platform.system() == 'Windows':
-        #     script_path = "{0}/{1}.ps1".format(self.script_dir, job_name)
-        #     jobname_cmd = f'\n$env:JOBNAME = "{job_name}"\n'
-        # else:
         script_path = "{0}/{1}.sh".format(self.script_dir, job_name)
         jobname_cmd = f'\nexport JOBNAME={job_name}\n'
         script_path = pathlib.Path(os.path.abspath(script_path)).as_posix()
@@ -219,35 +214,15 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
         # We need to do the >/dev/null 2>&1 so that bash closes stdout, otherwise
         # execute_wait hangs reading the process stdout until all the
         # background commands complete.
-        # if platform.system() == 'Windows':
-        #     cmd = (
-        #         f'powershell.exe -ExecutionPolicy Bypass -Command "'
-        #         f"Set-Content -Path '{script_path}.ec' -Value '-'; "
-        #         f"$p = Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-ExecutionPolicy', 'Bypass', '-Command', "
-        #         f"'$proc = Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ''-ExecutionPolicy'', ''Bypass'', "
-        #         f"''-File'', ''{script_path}'' "
-        #         f"-RedirectStandardOutput ''{script_path}.out'' -RedirectStandardError ''{script_path}.err'' -PassThru -Wait; "
-        #         f"Set-Content -Path ''{script_path}.ec'' -Value $proc.ExitCode' -PassThru; "
-        #         f"Write-Host ('PID:' + $p.Id)"
-        #         f'"'
-        #     )
-        # else:
-        bash = os.environ.get('PARSL_WINDOWS_BASH_EXE', 'bash')
-        # cmd = textwrap.dedent(
-        #     f'''
-        #     {bash} -c 'echo - >{script_path}.ec &&
-        #     {{
-        #         {{
-        #             {bash} {script_path} 1>{script_path}.out 2>{script_path}.err ; echo $? > {script_path}.ec ;
-        #         }} >/dev/null 2>&1 & echo "PID:$!" ;
-        #     }}'
-        #     ''')
 
-        import subprocess
-        with open(f'{script_path}.out', 'w') as ec:
+        bash = os.environ.get('PARSL_WINDOWS_BASH_EXE', 'bash')
+        with open(f'{script_path}.ec', 'w') as ec:
             ec.write('-')
         with open(f'{script_path}.out', 'w') as stdout, open(f'{script_path}.err', 'w') as stderr:
-            cmd = f'{bash} {script_path} ; echo $? > {script_path}.ec'
+            if platform.system() == 'Windows':
+                cmd = f'{bash} {script_path}'
+            else:
+                cmd = [bash, script_path]
             print(cmd)
             proc = subprocess.Popen(
                 cmd,
@@ -255,17 +230,7 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
             print(proc, proc.pid)
             job_id = proc.pid
             remote_pid = int(job_id)
-        # print(cmd)
-        # retcode, stdout, stderr = execute_wait(cmd, self.cmd_timeout)
-        # print(retcode, stdout, stderr)
-        # if retcode != 0:
-        #     raise SubmitException(job_name, "Launch command exited with code {0}".format(retcode),
-        #                           stdout, stderr)
-        # for line in stdout.split('\n'):
-        #     if line.startswith("PID:"):
-        #         job_id = line.split("PID:")[1].strip()
-        #         remote_pid = int(job_id)
-        #         break
+
         if job_id is None:
             raise SubmitException(job_name, "Channel failed to start remote command/retrieve PID")
 
