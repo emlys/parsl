@@ -247,9 +247,12 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
         with open(f'{script_path}.out', 'w') as ec:
             ec.write('-')
         with open(f'{script_path}.out', 'w') as stdout, open(f'{script_path}.err', 'w') as stderr:
+            cmd = f'{bash} {script_path} ; echo $? > {script_path}.ec'
+            print(cmd)
             proc = subprocess.Popen(
-                f'{bash} {script_path}; echo $? > {script_path}.ec',
+                cmd,
                 stdout=stdout, stderr=stderr)
+            print(proc, proc.pid)
             job_id = proc.pid
             remote_pid = int(job_id)
         # print(cmd)
