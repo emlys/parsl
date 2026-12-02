@@ -219,15 +219,17 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
         with open(f'{script_path}.ec', 'w') as ec:
             ec.write('-')
         with open(f'{script_path}.out', 'w') as stdout, open(f'{script_path}.err', 'w') as stderr:
-            if platform.system() == 'Windows':
-                cmd = f'{bash} {script_path}'
-            else:
-                cmd = [bash, script_path]
+            cmd = [bash, script_path]
             print(cmd)
+            if platform.system() == "Windows":
+                kwargs = dict(creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+            else:
+                kwargs = dict(preexec_fn=os.setpgrp)
             proc = subprocess.Popen(
                 cmd,
-                stdout=stdout, stderr=stderr)
-            print(proc, proc.pid)
+                stdout=stdout,
+                stderr=stderr,
+                **kwargs)
             job_id = proc.pid
             remote_pid = int(job_id)
 
