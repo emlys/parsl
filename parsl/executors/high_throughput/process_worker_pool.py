@@ -5,6 +5,7 @@ import time
 _SCRIPT_LOAD_TIME = time.time()  # runs before imports
 
 import argparse
+import asyncio
 import importlib
 import logging
 import math
@@ -55,6 +56,9 @@ SHUTDOWN_CODE = (2 ** 32) - 2
 # expected use), __name__ which is the normal idiom here is set to __main__,
 # rather than a parsl submodule name.
 logger = logging.getLogger("parsl.executors.high_throughput.process_worker_pool")
+
+if platform.system() == "Windows":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 
 class Manager:
@@ -747,15 +751,11 @@ def worker(
         logger.info(f'Pinned worker to accelerator: {accelerator}')
 
     def manager_is_alive() -> bool:
-        try:
-            # This does not kill the process, but instead raises
-            # an exception if the process doesn't exist
-            os.kill(manager_pid, 0)
-        except OSError:
+        if psutil.pid_exists(manager_pid):
+            return True
+        else:
             logger.critical(f"Manager ({manager_pid}) died; worker {worker_id} shutting down")
             return False
-        else:
-            return True
 
     worker_enqueued = False
     while manager_is_alive():

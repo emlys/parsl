@@ -336,7 +336,7 @@ class DataFlowKernel:
              future (Future) : The future object corresponding to the task which
              makes this callback
         """
-
+        print('handle exec update')
         task_id = task_record['id']
 
         task_record['try_time_returned'] = datetime.datetime.now()
@@ -1162,7 +1162,6 @@ class DataFlowKernel:
     def cleanup(self) -> None:
         """Clean-up by closing all of the components used by the DFK
         """
-
         logger.info("DFK cleanup initiated")
 
         # this check won't detect two DFK cleanups happening from
