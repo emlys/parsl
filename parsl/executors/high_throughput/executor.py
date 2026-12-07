@@ -346,7 +346,7 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         self.heartbeat_period = heartbeat_period
         self.drain_period = drain_period
         self.poll_period = poll_period
-        self.run_dir = pathlib.Path('.').as_posix()
+        self.run_dir = pathlib.Path.cwd().as_posix()
         self.worker_logdir_root = worker_logdir_root
         self.cpu_affinity = cpu_affinity
         self.encrypted = encrypted
