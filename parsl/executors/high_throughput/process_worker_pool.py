@@ -649,6 +649,7 @@ def worker(
 
     if log_config:
         path = pathlib.Path(logdir) / f"block-{block_id}" / pool_id
+        print('log config', path)
         oneshot_initialize_logging(log_config=log_config, log_dir=path, log_name=f"worker_{worker_id}")
     else:
         set_file_logger('{}/block-{}/{}/worker_{}.log'.format(logdir, block_id, pool_id, worker_id),
