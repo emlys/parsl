@@ -387,6 +387,7 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
 
     @property
     def logdir(self):
+        print('run dir', self.run_dir)
         return "{}/{}".format(self.run_dir, self.label)
 
     @property
