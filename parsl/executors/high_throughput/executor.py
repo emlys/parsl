@@ -347,6 +347,7 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         self.drain_period = drain_period
         self.poll_period = poll_period
         self.run_dir = pathlib.Path.cwd().as_posix()
+        print('init run_dir', run_dir)
         self.worker_logdir_root = worker_logdir_root
         self.cpu_affinity = cpu_affinity
         self.encrypted = encrypted
@@ -407,7 +408,8 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
             if invalid_keys:
                 message = "Task resource specification only accepts these types of resources: {}".format(
                     ', '.join(acceptable_fields))
-                logger.error(message)
+                logger.error(me
+                    ssage)
                 raise InvalidResourceSpecification(set(invalid_keys), message)
         return
 
