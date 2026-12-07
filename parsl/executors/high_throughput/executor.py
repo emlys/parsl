@@ -463,7 +463,8 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
             log_config_dir = os.path.join(self.logdir, "log_config")
             os.makedirs(log_config_dir, mode=0o700, exist_ok=True)
 
-            self.logconf_path = os.path.join(log_config_dir, "log_config.pkl")
+            self.logconf_path = (
+                pathlib.Path(log_config_dir) / "log_config.pkl").as_posix()
             with open(self.logconf_path, "wb") as f:
                 pickle.dump(self.log_config, f)
         else:
