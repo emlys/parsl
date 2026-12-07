@@ -408,8 +408,7 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
             if invalid_keys:
                 message = "Task resource specification only accepts these types of resources: {}".format(
                     ', '.join(acceptable_fields))
-                logger.error(me
-                    ssage)
+                logger.error(message)
                 raise InvalidResourceSpecification(set(invalid_keys), message)
         return
 
