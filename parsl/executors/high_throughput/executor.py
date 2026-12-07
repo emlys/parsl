@@ -393,6 +393,7 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
     def worker_logdir(self):
         if self.worker_logdir_root is not None:
             return "{}/{}".format(self.worker_logdir_root, self.label)
+        print('worker logdir', self.logdir)
         return self.logdir
 
     def validate_resource_spec(self, resource_specification: dict):
@@ -420,6 +421,8 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         if self.address_probe_timeout:
             address_probe_timeout_string = "--address_probe_timeout={}".format(self.address_probe_timeout)
 
+        print('logdir', self.worker_logdir)
+        print('logconf', self.logconf_path)
         l_cmd = self.launch_cmd.format(debug=debug_opts,
                                        prefetch_capacity=self.prefetch_capacity,
                                        address_probe_timeout_string=address_probe_timeout_string,
