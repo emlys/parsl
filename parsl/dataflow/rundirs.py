@@ -1,5 +1,6 @@
 import logging
 import os
+import pathlib
 from glob import glob
 
 logger = logging.getLogger(__name__)
@@ -18,6 +19,7 @@ def make_rundir(path: str) -> str:
         - path (str): String path to root of all rundirs
     """
     try:
+        path = pathlib.Path(path).as_posix()
         if not os.path.exists(path):
             os.makedirs(path)
 
