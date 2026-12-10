@@ -347,7 +347,6 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         self.drain_period = drain_period
         self.poll_period = poll_period
         self._run_dir = pathlib.Path.cwd().as_posix()
-        print('init run_dir', self.run_dir)
         self.worker_logdir_root = worker_logdir_root
         self.cpu_affinity = cpu_affinity
         self.encrypted = encrypted
@@ -388,14 +387,12 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
 
     @property
     def logdir(self):
-        print('run dir', self.run_dir)
         return "{}/{}".format(self.run_dir, self.label)
 
     @property
     def worker_logdir(self):
         if self.worker_logdir_root is not None:
             return "{}/{}".format(self.worker_logdir_root, self.label)
-        print('worker logdir', self.logdir)
         return self.logdir
 
     @property
@@ -433,8 +430,6 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         if self.address_probe_timeout:
             address_probe_timeout_string = "--address_probe_timeout={}".format(self.address_probe_timeout)
 
-        print('logdir', self.worker_logdir)
-        print('logconf', self.logconf_path)
         l_cmd = self.launch_cmd.format(debug=debug_opts,
                                        prefetch_capacity=self.prefetch_capacity,
                                        address_probe_timeout_string=address_probe_timeout_string,
@@ -563,7 +558,6 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
                         break
 
                     task_fut = self.tasks.pop(tid)
-                    print('popped task', task_fut)
 
                     if 'result' in msg:
                         result = deserialize(msg['result'])
@@ -731,7 +725,6 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         Returns:
               Future
         """
-        print('executor submit')
         self.validate_resource_spec(resource_specification)
 
         # handle people sending blobs gracefully

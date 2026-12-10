@@ -96,6 +96,7 @@ class DataFlowKernel:
 
         self._config = config
         self.run_dir = make_rundir(config.run_dir)
+        print('init run dir', self.run_dir)
 
         self._logging_unregister_callback: Optional[Callable[[], None]]
 
