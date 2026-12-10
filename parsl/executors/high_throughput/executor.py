@@ -1,8 +1,10 @@
 import logging
 import math
 import os
+import pathlib
 import pickle
 import subprocess
+import sys
 import threading
 import typing
 import warnings
@@ -22,7 +24,7 @@ from parsl.executors.errors import (
     InvalidResourceSpecification,
     ScalingFailed,
 )
-from parsl.executors.high_throughput import zmq_pipes
+from parsl.executors.high_throughput import interchange, process_worker_pool, zmq_pipes
 from parsl.executors.high_throughput.errors import CommandClientTimeoutError
 from parsl.executors.high_throughput.manager_selector import (
     ManagerSelector,
@@ -43,7 +45,10 @@ from parsl.utils import RepresentationMixin
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_LAUNCH_CMD = ("process_worker_pool.py {debug} {max_workers_per_node} "
+
+DEFAULT_LAUNCH_CMD = (f"{pathlib.Path(sys.executable).as_posix()} "
+                      f"{pathlib.Path(process_worker_pool.__file__).as_posix()} "
+                      "{debug} {max_workers_per_node} "
                       "-a {addresses} "
                       "-p {prefetch_capacity} "
                       "-c {cores_per_worker} "
@@ -63,7 +68,11 @@ DEFAULT_LAUNCH_CMD = ("process_worker_pool.py {debug} {max_workers_per_node} "
                       "--mpi-launcher={mpi_launcher} "
                       "--available-accelerators {accelerators}")
 
-DEFAULT_INTERCHANGE_LAUNCH_CMD = ["interchange.py"]
+# for Windows compatibility, point to full path of python executable
+# and interchange script
+DEFAULT_INTERCHANGE_LAUNCH_CMD = [
+    pathlib.Path(sys.executable).as_posix(),
+    pathlib.Path(interchange.__file__).as_posix()]
 
 GENERAL_HTEX_PARAM_DOCS = """provider : :class:`~parsl.providers.base.ExecutionProvider`
        Provider to access computation resources. Can be one of :class:`~parsl.providers.aws.aws.EC2Provider`,
@@ -337,7 +346,7 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         self.heartbeat_period = heartbeat_period
         self.drain_period = drain_period
         self.poll_period = poll_period
-        self.run_dir = '.'
+        self._run_dir = pathlib.Path.cwd().as_posix()
         self.worker_logdir_root = worker_logdir_root
         self.cpu_affinity = cpu_affinity
         self.encrypted = encrypted
@@ -385,6 +394,16 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         if self.worker_logdir_root is not None:
             return "{}/{}".format(self.worker_logdir_root, self.label)
         return self.logdir
+
+    @property
+    def run_dir(self):
+        return self._run_dir
+
+    @run_dir.setter
+    def run_dir(self, value):
+        import traceback
+        traceback.print_stack()
+        self._run_dir = value
 
     def validate_resource_spec(self, resource_specification: dict):
         if resource_specification:
@@ -454,7 +473,8 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
             log_config_dir = os.path.join(self.logdir, "log_config")
             os.makedirs(log_config_dir, mode=0o700, exist_ok=True)
 
-            self.logconf_path = os.path.join(log_config_dir, "log_config.pkl")
+            self.logconf_path = (
+                pathlib.Path(log_config_dir) / "log_config.pkl").as_posix()
             with open(self.logconf_path, "wb") as f:
                 pickle.dump(self.log_config, f)
         else:
@@ -705,7 +725,6 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         Returns:
               Future
         """
-
         self.validate_resource_spec(resource_specification)
 
         # handle people sending blobs gracefully

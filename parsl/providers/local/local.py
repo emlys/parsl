@@ -1,6 +1,11 @@
 import logging
 import os
+import pathlib
+import subprocess
+import platform
 import time
+
+import psutil
 
 from parsl.jobs.states import JobState, JobStatus
 from parsl.launchers import SingleNodeLauncher
@@ -68,7 +73,6 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
             - List of status codes.
 
         '''
-
         for job_id in self.resources:
             # This job dict should really be a class on its own
             job_dict = self.resources[job_id]
@@ -116,13 +120,7 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
 
     @staticmethod
     def _is_alive(job_dict) -> bool:
-        try:
-            os.kill(job_dict['remote_pid'], 0)
-        except ProcessLookupError:
-            return False
-        except PermissionError:
-            pass  # exists; just no permissions to send signal
-        return True
+        return psutil.pid_exists(job_dict['remote_pid'])
 
     def _job_file_path(self, script_path: str, suffix: str) -> str:
         path = '{0}{1}'.format(script_path, suffix)
@@ -190,18 +188,13 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
              - job_id: (string) Identifier for the job
 
         '''
-
         job_name = "{0}.{1}".format(job_name, time.time())
-
-        # Set script path
         script_path = "{0}/{1}.sh".format(self.script_dir, job_name)
-        script_path = os.path.abspath(script_path)
-
-        wrap_command = (self.worker_init + f'\nexport JOBNAME={job_name}\n' +
+        jobname_cmd = f'\nexport JOBNAME={job_name}\n'
+        script_path = pathlib.Path(os.path.abspath(script_path)).as_posix()
+        wrap_command = (self.worker_init + jobname_cmd +
                         self.launcher(command, tasks_per_node, self.nodes_per_block, self.script_dir))
-
         self._write_submit_script(wrap_command, script_path)
-
         job_id = None
         remote_pid = None
 
@@ -221,17 +214,25 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
         # We need to do the >/dev/null 2>&1 so that bash closes stdout, otherwise
         # execute_wait hangs reading the process stdout until all the
         # background commands complete.
-        cmd = '/bin/bash -c \'echo - >{0}.ec && {{ {{ bash {0} 1>{0}.out 2>{0}.err ; ' \
-              'echo $? > {0}.ec ; }} >/dev/null 2>&1 & echo "PID:$!" ; }}\''.format(script_path)
-        retcode, stdout, stderr = execute_wait(cmd, self.cmd_timeout)
-        if retcode != 0:
-            raise SubmitException(job_name, "Launch command exited with code {0}".format(retcode),
-                                  stdout, stderr)
-        for line in stdout.split('\n'):
-            if line.startswith("PID:"):
-                job_id = line.split("PID:")[1].strip()
-                remote_pid = int(job_id)
-                break
+
+        bash = os.environ.get('PARSL_WINDOWS_BASH_EXE', 'bash')
+        with open(f'{script_path}.ec', 'w') as ec:
+            ec.write('-')
+        with open(f'{script_path}.out', 'w') as stdout, open(f'{script_path}.err', 'w') as stderr:
+            cmd = [bash, script_path]
+            print(cmd)
+            if platform.system() == "Windows":
+                kwargs = dict(creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+            else:
+                kwargs = dict(preexec_fn=os.setpgrp)
+            proc = subprocess.Popen(
+                cmd,
+                stdout=stdout,
+                stderr=stderr,
+                **kwargs)
+            job_id = proc.pid
+            remote_pid = int(job_id)
+
         if job_id is None:
             raise SubmitException(job_name, "Channel failed to start remote command/retrieve PID")
 

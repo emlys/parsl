@@ -45,7 +45,7 @@ def fresh_config():
                 heartbeat_period=2,
                 heartbeat_threshold=5,
                 poll_period=100,
-                encrypted=True,
+                encrypted=False,
                 provider=LocalProvider(
                     init_blocks=0,
                     min_blocks=0,
@@ -64,9 +64,8 @@ def fresh_config():
         ),
         usage_tracking=3,
         project_name="parsl htex_local_alternate test configuration",
-
         # level 1 is even more debuggy than logging.DEBUG
-        initialize_logging=JSONLogging(level=1)
+        # initialize_logging=JSONLogging(level=1)
     )
 
 

@@ -96,6 +96,7 @@ class DataFlowKernel:
 
         self._config = config
         self.run_dir = make_rundir(config.run_dir)
+        print('init run dir', self.run_dir)
 
         self._logging_unregister_callback: Optional[Callable[[], None]]
 
@@ -336,7 +337,7 @@ class DataFlowKernel:
              future (Future) : The future object corresponding to the task which
              makes this callback
         """
-
+        print('handle exec update')
         task_id = task_record['id']
 
         task_record['try_time_returned'] = datetime.datetime.now()
@@ -1108,6 +1109,7 @@ class DataFlowKernel:
                                "parsl.executor.type": type(executor).__module__ + "." + type(executor).__name__
                                })
             executor.run_id = self.run_id
+            print('setting executor run dir to', self.run_dir)
             executor.run_dir = self.run_dir
             executor.log_config = self.log_config
             if self.monitoring and executor.remote_monitoring_radio is not None:
@@ -1162,7 +1164,6 @@ class DataFlowKernel:
     def cleanup(self) -> None:
         """Clean-up by closing all of the components used by the DFK
         """
-
         logger.info("DFK cleanup initiated")
 
         # this check won't detect two DFK cleanups happening from

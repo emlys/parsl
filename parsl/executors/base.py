@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-import os
+import pathlib
 from abc import ABCMeta, abstractmethod
 from concurrent.futures import Future
 from multiprocessing.queues import Queue
@@ -71,7 +71,7 @@ class ParslExecutor(metaclass=ABCMeta):
         self.remote_monitoring_radio: Optional[RadioConfig] = None
         self.monitoring_receiver: Optional[MonitoringRadioReceiver] = None
 
-        self.run_dir = os.path.abspath(run_dir)
+        self.run_dir = pathlib.Path(run_dir).resolve().as_posix()
         self.run_id = run_id
 
         self.log_config: Optional[LogConfig] = None
