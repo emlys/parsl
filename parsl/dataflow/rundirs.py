@@ -19,7 +19,6 @@ def make_rundir(path: str) -> str:
         - path (str): String path to root of all rundirs
     """
     try:
-        path = pathlib.Path(path).as_posix()
         if not os.path.exists(path):
             os.makedirs(path)
 
@@ -34,7 +33,7 @@ def make_rundir(path: str) -> str:
 
         os.makedirs(current_rundir)
         logger.debug("Parsl run initializing in rundir: {0}".format(current_rundir))
-        return os.path.abspath(current_rundir)
+        return pathlib.Path(current_rundir).resolve().as_posix()
 
     except Exception:
         logger.exception("Failed to create run directory")
