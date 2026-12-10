@@ -346,7 +346,7 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
         self.heartbeat_period = heartbeat_period
         self.drain_period = drain_period
         self.poll_period = poll_period
-        self.run_dir = pathlib.Path.cwd().as_posix()
+        self._run_dir = pathlib.Path.cwd().as_posix()
         print('init run_dir', self.run_dir)
         self.worker_logdir_root = worker_logdir_root
         self.cpu_affinity = cpu_affinity
@@ -397,6 +397,16 @@ class HighThroughputExecutor(BlockProviderExecutor, RepresentationMixin, UsageIn
             return "{}/{}".format(self.worker_logdir_root, self.label)
         print('worker logdir', self.logdir)
         return self.logdir
+
+    @property
+    def run_dir(self):
+        return self._run_dir
+
+    @run_dir.setter
+    def run_dir(self, value):
+        import traceback
+        traceback.print_stack()
+        self._run_dir = value
 
     def validate_resource_spec(self, resource_specification: dict):
         if resource_specification:
