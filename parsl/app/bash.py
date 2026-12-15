@@ -85,7 +85,7 @@ def remote_side_bash_executor(func, *args, **kwargs):
     try:
         if platform.system() == 'Windows':
             # to use this on Windows, a bash executable must be available
-            bash = os.environ.get('PARSL_WINDOWS_BASH_EXE', 'bash')
+            bash = os.environ.get('PARSL_BASH_EXE', 'bash')
             launch_time = datetime.now()
             proc = subprocess.Popen(
                 [bash, '-c', executable],

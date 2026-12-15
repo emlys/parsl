@@ -215,7 +215,7 @@ class LocalProvider(ExecutionProvider, RepresentationMixin):
         # execute_wait hangs reading the process stdout until all the
         # background commands complete.
 
-        bash = os.environ.get('PARSL_WINDOWS_BASH_EXE', 'bash')
+        bash = os.environ.get('PARSL_BASH_EXE', 'bash')
         with open(f'{script_path}.ec', 'w') as ec:
             ec.write('-')
         with open(f'{script_path}.out', 'w') as stdout, open(f'{script_path}.err', 'w') as stderr:
