@@ -117,7 +117,7 @@ class DataFlowKernel:
             assert c is not None, "type of initialize_logging was not properly narrowed to LogConfig"
             self.log_config = config.initialize_logging
             oneshot_initialize_logging(log_config=c,
-                                       log_dir=pathlib.Path(self.run_dir).as_posix(),
+                                       log_dir=pathlib.Path(self.run_dir),
                                        log_name="parsl")
             self._logging_unregister_callback = lambda: oneshot_uninitialize_logging(log_config=c)
 
