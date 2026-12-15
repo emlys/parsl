@@ -337,7 +337,6 @@ class DataFlowKernel:
              future (Future) : The future object corresponding to the task which
              makes this callback
         """
-        print('handle exec update')
         task_id = task_record['id']
 
         task_record['try_time_returned'] = datetime.datetime.now()
@@ -1109,7 +1108,6 @@ class DataFlowKernel:
                                "parsl.executor.type": type(executor).__module__ + "." + type(executor).__name__
                                })
             executor.run_id = self.run_id
-            print('setting executor run dir to', self.run_dir)
             executor.run_dir = self.run_dir
             executor.log_config = self.log_config
             if self.monitoring and executor.remote_monitoring_radio is not None:
