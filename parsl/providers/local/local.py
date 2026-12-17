@@ -1,8 +1,8 @@
 import logging
 import os
 import pathlib
-import subprocess
 import platform
+import subprocess
 import time
 
 import psutil

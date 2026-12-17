@@ -1,7 +1,5 @@
 import logging
 import os
-import platform
-import sys
 import textwrap
 
 from parsl.launchers.base import Launcher
@@ -74,6 +72,15 @@ class SingleNodeLauncher(Launcher):
         debug_num = int(self.debug)
         cores = os.cpu_count()
         return textwrap.dedent(f'''
+        # Function to run automatically on script exit
+        write_exit_code() {{
+          local exit_code=$?
+          echo "$exit_code" > /path/to/exit_code.txt
+        }}
+
+        # Register the trap
+        trap write_exit_code EXIT
+
         set -e
         export CORES={cores}
         [[ "{debug_num}" == "1" ]] && echo "Found cores : $CORES"

@@ -1,6 +1,5 @@
 import logging
 import platform
-import shutil
 from datetime import datetime
 from functools import partial
 from inspect import Parameter, signature
@@ -82,11 +81,11 @@ def remote_side_bash_executor(func, *args, **kwargs):
         print('--> executable follows <--\n{}\n--> end executable <--'.format(executable), file=std_err, flush=True)
 
     returncode = None
+    launch_time = datetime.now()
     try:
         if platform.system() == 'Windows':
             # to use this on Windows, a bash executable must be available
             bash = os.environ.get('PARSL_BASH_EXE', 'bash')
-            launch_time = datetime.now()
             proc = subprocess.Popen(
                 [bash, '-c', executable],
                 # setting stdin seems to resolve a race condition in Git Bash
@@ -111,7 +110,7 @@ def remote_side_bash_executor(func, *args, **kwargs):
         logger.info(f'process launched: {launch_time}')
         logger.info(f'process exited: {exit_time}')
         logger.info(f'current process: {os.getpid()}')
-        logger.info(f'bash exe: {shutil.which(bash)}')
+        # logger.info(f'bash exe: {shutil.which(bash)}')
         logger.info(f'return code: {proc.returncode} {hex(proc.returncode)}')
         raise pe.BashExitFailure(func_name, proc.returncode)
 
