@@ -4,6 +4,7 @@ import parsl
 from parsl import Config
 from parsl.executors import HighThroughputExecutor
 from parsl.providers import LocalProvider
+from parsl.launchers import SimpleLauncher
 
 
 def local_config():
@@ -11,20 +12,18 @@ def local_config():
         executors=[
             HighThroughputExecutor(
                 label="HTEX",
-                heartbeat_period=1,
-                heartbeat_threshold=2,
-                poll_period=100,
-                address="127.0.0.1",
-                max_workers_per_node=1,
+                loopback_address="::1",
+                worker_debug=True,
+                cores_per_worker=1,
+                encrypted=False,
                 provider=LocalProvider(
-                    init_blocks=0,
-                    max_blocks=2,
-                    min_blocks=0,
+                    init_blocks=1,
+                    max_blocks=1,
+                    launcher=SimpleLauncher(),
                 ),
             )
         ],
-        max_idletime=0.5,
-        strategy='htex_auto_scale',
+        strategy='none',
     )
 
 
@@ -36,6 +35,7 @@ def double(x):
 @pytest.mark.local
 def test_get_connected_blocks():
     """Test reporting of connected blocks from HTEX"""
+
     dfk = parsl.dfk()
     executor = dfk.executors["HTEX"]
 
