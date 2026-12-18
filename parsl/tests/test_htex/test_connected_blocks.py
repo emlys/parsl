@@ -11,7 +11,7 @@ def local_config():
     return Config(
         executors=[
             HighThroughputExecutor(
-                label="htex_local",
+                label="HTEX",
                 loopback_address="::1",
                 worker_debug=True,
                 cores_per_worker=1,
