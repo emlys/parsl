@@ -71,7 +71,6 @@ class MonitoringRouter:
 
         self.loop_freq = 10.0  # milliseconds
 
-        print('monitoring router initializing zmq server', cert_dir)
         self._context = curvezmq.ServerContext(cert_dir=cert_dir)
         self.zmq_receiver_channel = self._context.socket(zmq.DEALER)
         self.zmq_receiver_channel.setsockopt(zmq.LINGER, 0)

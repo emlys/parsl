@@ -1,4 +1,5 @@
 import os
+import pathlib
 import platform
 from abc import ABCMeta, abstractmethod
 from typing import Optional, Tuple, Union
@@ -18,7 +19,7 @@ def create_certificates(base_dir: Union[str, os.PathLike]):
     base_dir : str | os.PathLike
         Parent directory of the private certificates directory.
     """
-    cert_dir = os.path.join(base_dir, "certificates")
+    cert_dir = (pathlib.Path(base_dir) / "certificates").as_posix()
     os.makedirs(cert_dir, mode=0o700, exist_ok=True)
 
     zmq.auth.create_certificates(cert_dir, name="server")
