@@ -16,6 +16,7 @@ def local_config():
                 poll_period=100,
                 address="127.0.0.1",
                 max_workers_per_node=1,
+                encrypted=False,
                 provider=LocalProvider(
                     init_blocks=0,
                     max_blocks=2,
