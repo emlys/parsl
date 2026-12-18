@@ -21,8 +21,10 @@ jobs:
         include:
           - os: ubuntu-latest
             venv_path: .venv/bin/activate
+            bash: bash
           - os: windows-latest
             venv_path: .venv/Scripts/activate
+            bash: "C:/Program Files/Git/bin/bash.exe"
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -73,7 +75,7 @@ jobs:
 
     - name: make test
       env:
-        PARSL_WINDOWS_BASH_EXE: 'C:\Program Files\Git\bin\bash.exe'
+        PARSL_BASH_EXE: ${{ matrix.bash }}
       run: |
         source ${{ matrix.venv_path }}
 
